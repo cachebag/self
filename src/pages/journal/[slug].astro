@@ -27,7 +27,7 @@ const base = import.meta.env.BASE_URL;
 const journalHref = `${base}journal/`;
 ---
 
-<Layout title={`${entry.data.title} — akrm al-hakimi`} description={entry.data.description}>
+<Layout title={`${entry.data.title} — akrm al-hakimi`} description={entry.data.description} published={entry.data.date}>
   <article class="journal-article">
     <p class="back"><a href={journalHref}>← journal</a></p>
     <header>
