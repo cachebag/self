@@ -74,7 +74,7 @@ let dns_u32: Vec<u32> = servers
     .collect();
 ```
 
-i used `from_ne_bytes` over `from_le_bytes` or a `swap_bytes()` on purpose. d-bus carries the integer _value_ across intact no matter what the endianness of either side is. the reinterpretation as bytes happens inside networkmanager, and networkmanager is on the same machine as nmrs. so the byte order that really matters is whatever the local machines is.
+i used `from_ne_bytes` over `from_le_bytes` or a `swap_bytes()` on purpose. d-bus carries the integer _value_ across intact no matter what the endianness of either side is. the reinterpretation as bytes happens inside networkmanager, and networkmanager is on the same machine as nmrs. so the byte order that really matters is whatever the local machine's is.
 i figure that `from_le_bytes` would fix x86 machines and produce the same bug to anyone on a big-endian one.[^1]
 
 [^1]: writing this, i realize that `ipv4.dns` is deprecated in favor of the string-based `dns-data` and nmrs still writes the legacy one. perhaps that is the real long-term fix...
@@ -102,7 +102,7 @@ fn configures_ipv4_dns() {
 }
 ```
 
-i confidently [merged this](https://github.com/freedesktop-rs/nmrs/commit/807554f8d88a5ff31542597f8412b00efda04927) in without thinking twice about it. in earnest, much of the work being done arond the time was fueled by my newfound excitement with claude code.
+i confidently [merged this](https://github.com/freedesktop-rs/nmrs/commit/807554f8d88a5ff31542597f8412b00efda04927) in without thinking twice about it. in earnest, much of the work being done around the time was fueled by my newfound excitement with claude code.
 
 but i can't imagine this would have been caught early on regardless, because:
 
@@ -110,9 +110,9 @@ but i can't imagine this would have been caught early on regardless, because:
 
 - `8.8.8.8` reversed is `8.8.8.8`. `1.1.1.1` reversed is `1.1.1.1`. so even if i had hand-written the expected bytes, the test would have passed in either byte order.
 
-i think this is also why nobody reported it for so long. i can't imagine many people are questioning the legitimacy of `1.1.1.1`, `8.8.8.8`, `9.9.9.9` and even `1.0.0.1` as valid dns addresses. perhaps the happenstance that `10.2.0.1` (which i guess is a bit easier to recognize to be a palindrome?) led someon to notice this bug.
+i think this is also why nobody reported it for so long. i can't imagine many people are questioning the legitimacy of `1.1.1.1`, `8.8.8.8`, `9.9.9.9` and even `1.0.0.1` as valid dns addresses. perhaps the happenstance that `10.2.0.1` (which i guess is a bit easier to recognize to be a palindrome?) led someone to notice this bug.
 
-(i actually think this bug was noticed because i finally found a downstream project with enough users that could point it out as quick as they did. i have been the unabashed reviewer/author of this entire projects code and haven't had much of an oppurtunity to get a second pair of eyes at any point during its development aside from the occasional souless parrot (LLMS)).
+(i actually think this bug was noticed because i finally found a downstream project with enough users that could point it out as quick as they did. i have been the unabashed reviewer/author of this entire project's code and haven't had much of an opportunity to get a second pair of eyes at any point during its development aside from the occasional soulless parrot (LLMS)).
 
 anyway, the rewritten test decodes the payload the way networkmanager would, instead of re-running my own conversion, and uses addresses that aren't symmetric:
 
