@@ -23,7 +23,7 @@ $ nmcli -g ipv4.dns connection show <cosmic-created>
 1.0.2.10
 ```
 
-alright, so networkmanager was fine, which meant the bug was in nmrs.
+alright, so networkmanager was fine, which meant the bug was in nmrs. (despite the issue title, the interface address was never affected, only dns.)
 
 ## the problem child
 
@@ -40,7 +40,7 @@ pub fn ipv4_dns(mut self, servers: Vec<Ipv4Addr>) -> Self {
 }
 ```
 
-networkmanager wants an array of `u32` and i have an `Ipv4Addr`. [`std`](https://doc.rust-lang.org/std/) has a `From` impl for exactly that! so that's what got used.
+networkmanager wants an array of `u32` and i have an `Ipv4Addr`. [`std`](https://doc.rust-lang.org/std/net/struct.Ipv4Addr.html#impl-From%3CIpv4Addr%3E-for-u32) has a `From` impl for exactly that! so that's what got used.
 
 yet, the [networkmanager docs](https://networkmanager.dev/docs/api/latest/settings-ipv4.html) describe `ipv4.dns` as:
 
@@ -75,7 +75,7 @@ let dns_u32: Vec<u32> = servers
 ```
 
 i used `from_ne_bytes` over `from_le_bytes` or a `swap_bytes()` on purpose. d-bus carries the integer _value_ across intact no matter what the endianness of either side is. the reinterpretation as bytes happens inside networkmanager, and networkmanager is on the same machine as nmrs. so the byte order that really matters is whatever the local machine's is.
-i figure that `from_le_bytes` would fix x86 machines and produce the same bug to anyone on a big-endian one.[^1]
+i figure that `from_le_bytes` would fix x86 machines and produce the same bug for anyone on a big-endian one.[^1]
 
 [^1]: writing this, i realize that `ipv4.dns` is deprecated in favor of the string-based `dns-data` and nmrs still writes the legacy one. perhaps that is the real long-term fix...
 
